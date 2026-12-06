@@ -1,0 +1,1759 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPECIMEN — Language Experiment</title>
+<style>
+:root {
+  --bg:#eef1f5;
+  --panel:#ffffff;
+  --ink:#171b24;
+  --muted:#69717e;
+  --line:#d6dbe3;
+  --green:#4263eb;
+  --red:#c43f52;
+  --dark:#171b24;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Courier New",monospace;
+  font-size:13px;
+}
+button,input{font:inherit}
+button{
+  background:var(--panel);
+  color:var(--ink);
+  border:1px solid var(--line);
+  padding:9px 12px;
+  cursor:pointer;
+  transition:.15s;
+}
+button:hover{background:#dedfd4}
+button:active{transform:translateY(1px)}
+.app{
+  width:min(1050px,96%);
+  margin:25px auto;
+  border:1px solid #b9b9ad;
+  background:var(--panel);
+  min-height:calc(100vh - 50px);
+}
+header{
+  padding:14px 20px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.logo{font-weight:bold;letter-spacing:3px;font-size:15px}
+.status{color:var(--green);font-size:11px}
+main{padding:22px}
+.section-label{
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:2px;
+  margin-bottom:12px;
+}
+.creature-area{
+  border:1px solid var(--line);
+  background:#f2f4f7;
+  min-height:230px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+}
+.specimen-id{
+  position:absolute;
+  top:12px;left:14px;
+  color:var(--muted);
+  font-size:10px;
+}
+.creature{
+  width:145px;
+  height:145px;
+  animation:float 4s ease-in-out infinite;
+}
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-5px)}
+}
+.creature-body{
+  stroke:#202531;
+  stroke-width:2;
+  stroke-linejoin:round;
+}
+.eye{fill:#f8fafc;stroke:#202531;stroke-width:2}
+.pupil{fill:#202531}
+.mouth{
+  fill:none;
+  stroke:#434a42;
+  stroke-width:2;
+  stroke-linecap:round;
+}
+.creature.speaking .mouth{
+  animation:speak .2s infinite alternate;
+}
+@keyframes speak{
+  to{transform:scaleY(2);transform-origin:center}
+}
+.creature.confused{transform:rotate(-5deg)}
+.creature.listening .eye{animation:blink 1.5s infinite}
+@keyframes blink{
+  0%,90%,100%{transform:scaleY(1)}
+  95%{transform:scaleY(.1)}
+}
+.creature-status{
+  position:absolute;
+  bottom:12px;
+  color:var(--muted);
+  font-size:10px;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  border:1px solid var(--line);
+  border-top:0;
+}
+.stat{
+  padding:13px 10px;
+  border-right:1px solid var(--line);
+  min-width:0;
+}
+.stat:last-child{border:0}
+.stat-value{
+  font-size:19px;
+  margin-top:7px;
+  font-weight:bold;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.stat-name{
+  font-size:9px;
+  color:var(--muted);
+  letter-spacing:1px;
+}
+.tabs{
+  display:flex;
+  border-bottom:1px solid var(--line);
+  margin-top:23px;
+  gap:4px;
+}
+.tab{
+  border:0;
+  border-bottom:2px solid transparent;
+  background:transparent;
+  color:var(--muted);
+}
+.tab.active{
+  color:var(--ink);
+  border-bottom-color:var(--green);
+}
+.chat-panel{padding-top:16px}
+.messages{
+  height:280px;
+  overflow-y:auto;
+  border:1px solid var(--line);
+  background:#eeeee7;
+  padding:15px;
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+}
+.message{
+  max-width:85%;
+  line-height:1.7;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.message.player{align-self:flex-end;text-align:right}
+.message.specimen{align-self:flex-start}
+.message .who{
+  display:block;
+  color:var(--muted);
+  font-size:9px;
+  letter-spacing:1px;
+  margin-bottom:4px;
+}
+.message.player .who{color:#788c77}
+.message.specimen .who{color:#a16d60}
+.composer{
+  display:flex;
+  margin-top:9px;
+  gap:8px;
+}
+.composer input{
+  flex:1;
+  min-width:0;
+  padding:13px;
+  background:#faf9f3;
+  border:1px solid var(--line);
+  outline:none;
+  color:var(--ink);
+}
+.composer input:focus{border-color:var(--green)}
+.send{
+  background:var(--dark);
+  color:white;
+  border-color:var(--dark);
+  padding:0 22px;
+}
+.send:hover{background:#455345}
+.hint{
+  color:var(--muted);
+  font-size:10px;
+  margin-top:9px;
+  line-height:1.7;
+}
+.panel{
+  display:none;
+  padding-top:17px;
+}
+.panel.active{display:block}
+.dictionary-list{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  max-height:350px;
+  overflow:auto;
+}
+.dictionary-entry{
+  padding:12px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+}
+.dictionary-entry strong{color:var(--green)}
+.definition{color:var(--muted);text-align:right}
+.brain-map{
+  min-height:220px;
+  border:1px solid var(--line);
+  background:#eeeee7;
+  padding:15px;
+  display:flex;
+  flex-wrap:wrap;
+  align-content:flex-start;
+  gap:9px;
+  overflow:auto;
+}
+.node{
+  border:1px solid #aab1a3;
+  background:#f7f6ef;
+  padding:7px 10px;
+  color:#536e57;
+  cursor:pointer;
+}
+.node:hover{background:#dfe5d9}
+.node small{color:var(--muted);font-size:9px}
+.controls{
+  border-top:1px solid var(--line);
+  margin-top:22px;
+  padding-top:17px;
+}
+.control-buttons{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.danger{color:var(--red)}
+footer{
+  border-top:1px solid var(--line);
+  margin-top:25px;
+  padding:13px 20px;
+  color:var(--muted);
+  display:flex;
+  justify-content:space-between;
+  font-size:9px;
+  gap:10px;
+}
+.hidden{display:none!important}
+.empty{
+  color:var(--muted);
+  padding:30px 10px;
+  text-align:center;
+}
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:10;
+  background:#171b18a8;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  width:min(650px,100%);
+  max-height:85vh;
+  overflow:auto;
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:20px;
+}
+.modal-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:17px;
+}
+.modal-header h2{font-size:13px;letter-spacing:2px}
+.close{font-size:18px}
+.modal-content{line-height:1.8}
+.modal textarea{
+  width:100%;
+  height:100px;
+  resize:vertical;
+  padding:10px;
+  border:1px solid var(--line);
+  background:#eeeee7;
+  font:inherit;
+}
+.modal-content h3{font-size:11px;letter-spacing:1px;margin:20px 0 8px}
+.conversation-list{display:grid;gap:8px}
+.conversation-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+.conversation-row span{overflow-wrap:anywhere}
+.conversation-actions{display:flex;gap:6px;flex-shrink:0}
+@media(max-width:600px){.conversation-row{align-items:flex-start;flex-direction:column}.conversation-actions{width:100%}}
+.new-conversation-form{display:flex;gap:8px}
+.new-conversation-form input{flex:1;min-width:0;padding:10px;background:#000;color:#fff}
+.new-conversation-form button{padding:8px 14px}
+@media(max-width:600px){.new-conversation-form{flex-direction:column}.new-conversation-form button{align-self:flex-start}}
+@media(max-width:600px){
+  main{padding:12px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(2){border-right:0}
+  .stat:last-child{grid-column:span 2}
+  .messages{height:260px}
+  header{padding:12px}
+  .creature-area{min-height:200px}
+}
+
+/* Dark, minimal interface that lets the colored blob stand out. */
+:root{
+  --bg:#08090b;
+  --panel:#111317;
+  --ink:#f5f6f8;
+  --muted:#a0a5af;
+  --line:#343840;
+  --green:#8ea2ff;
+  --red:#ff7183;
+  --dark:#f5f6f8;
+}
+body,.app{background:var(--bg);color:var(--ink)}
+.app{border-color:var(--line)}
+button{background:#17191e;color:var(--ink);border-color:var(--line)}
+button:hover{background:#292c33}
+.creature-area,.messages,.brain-map,.modal textarea{background:#0d0f12}
+.stat,.tabs,header,footer,.controls,.dictionary-entry{border-color:var(--line)}
+.composer input{background:#17191e;color:var(--ink);border-color:var(--line)}
+.message.player .who,.message.specimen .who{color:#c0c5cf}
+.node{background:#17191e;color:#e1e5ff;border-color:#515a78}
+.node:hover{background:#282d3a}
+.send{background:#f5f6f8;color:#101115;border-color:#f5f6f8}
+.send:hover{background:#d9dce4}
+
+/* High-contrast black-and-white UI; the specimen is the only color. */
+:root{
+  --bg:#000;
+  --panel:#000;
+  --ink:#fff;
+  --muted:#fff;
+  --line:#fff;
+  --green:#fff;
+  --red:#fff;
+  --dark:#fff;
+}
+body,.app{background:#000;color:#fff;font-size:15px;font-weight:700}
+.app{border-color:#fff}
+button{background:#000;color:#fff;border-color:#fff;font-size:14px;font-weight:700}
+button:hover{background:#fff;color:#000}
+header,footer,.controls,.stat,.tabs,.dictionary-entry{border-color:#fff}
+.creature-area,.messages,.brain-map,.modal textarea{background:#000}
+.composer input{background:#000;color:#fff;border-color:#fff;font-size:15px;font-weight:700}
+.composer input::placeholder{color:#fff;opacity:1}
+.send{background:#fff;color:#000;border-color:#fff}
+.send:hover{background:#000;color:#fff}
+.section-label,.status,.hint,.stat-name,.specimen-id,.creature-status,.message .who,.definition{color:#fff}
+.stat-name{font-size:11px;font-weight:700}
+.stat-value{font-size:22px;font-weight:700}
+.message{font-size:15px;font-weight:700}
+.tab{color:#fff;font-weight:700}
+.tab.active{color:#fff;border-bottom-color:#fff}
+.node{background:#000;color:#fff;border-color:#fff;font-weight:700}
+.node:hover{background:#fff;color:#000}
+.node small{color:inherit}
+.empty{color:#fff;font-weight:700}
+.modal{background:#000;color:#fff}
+.modal textarea{color:#fff}
+.close{color:#fff}
+@media(max-width:600px){
+  body{font-size:14px}
+  button{font-size:12px}
+  .stat-value{font-size:19px}
+}
+
+/* Keep the conversation minimal; reveal the rest on demand. */
+.stats,.tabs,.controls,.panel:not(#chat){display:none!important}
+.app.settings-open .stats{display:grid!important}
+.app.settings-open .tabs{display:flex!important}
+.app.settings-open .controls{display:block!important}
+.app.settings-open .panel:not(#chat).active{display:block!important}
+.settings-toggle{white-space:nowrap}
+header .status{margin-left:auto}
+@media(max-width:600px){
+  header{flex-wrap:wrap}
+  .settings-toggle{padding:7px 9px}
+  .dictionary-entry{flex-direction:column}
+  .definition{text-align:left}
+}
+
+/* Keep the landing view focused on the conversation. */
+main > .section-label:first-child,
+main > .creature-area{display:none}
+
+/* Crisp, squared monospace typography for a polished pixel-console feel. */
+body,button,input{
+  font-family:"Lucida Console","DejaVu Sans Mono","Courier New",monospace;
+  letter-spacing:.025em;
+}
+
+/* Show only the conversation and message composer. */
+footer,
+header .status,
+#chat > .section-label,
+#chat > .hint{display:none!important}
+header .logo{
+  display:block;
+  margin-right:auto;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  letter-spacing:.08em;
+  font-size:14px;
+}
+.app{
+  width:100%;
+  min-height:100vh;
+  margin:0;
+  border:0;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:14px 22px 0;
+  border:0;
+}
+.quick-reset{
+  padding:0 12px;
+  height:42px;
+  background:transparent;
+  color:#fff;
+}
+.settings-toggle{
+  width:42px;
+  height:42px;
+  padding:0;
+  font-size:22px;
+  line-height:1;
+}
+main{
+  min-height:calc(100vh - 56px);
+  padding:18px 22px 28px;
+  display:flex;
+  flex-direction:column;
+}
+#chat{
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:300px;
+  height:calc(100vh - 102px);
+  max-height:850px;
+  padding:0;
+  border:1px solid #fff;
+}
+#chat .messages{
+  flex:1;
+  height:auto;
+  min-height:0;
+  border:0;
+  background:#000;
+}
+#chat .composer{
+  margin:0;
+  gap:0;
+  border-top:1px solid #fff;
+}
+#chat .composer input{
+  border:0;
+  background:#000;
+}
+#chat .send{
+  min-width:54px;
+  padding:0 14px;
+  border:0;
+  border-left:1px solid #fff;
+  font-size:25px;
+}
+@media(max-width:600px){
+  header{padding:10px 12px 0}
+  main{min-height:calc(100vh - 52px);padding:12px}
+  #chat{height:calc(100vh - 76px)}
+}
+
+/* Borderless terminal; keep the send control visually in line with the text. */
+*,*::before,*::after{border:0!important;outline:0}
+#chat .send{
+  background:transparent;
+  color:#fff;
+  box-shadow:none;
+}
+#chat .send:hover,#chat .send:active{background:transparent;color:#fff}
+.voice-settings{display:grid;gap:8px;margin:0 0 16px}
+.voice-settings button{width:max-content;background:transparent;color:#fff;padding:8px 0;text-align:left}
+.voice-settings button:hover{background:transparent;text-decoration:underline}
+.voice-status{font-size:11px;color:#fff;min-height:1em}
+.feedback-actions{
+  display:flex;
+  gap:10px;
+  margin-top:6px;
+  opacity:0;
+  transition:opacity .15s;
+}
+.message.specimen:hover .feedback-actions,
+.message.specimen:focus-within .feedback-actions{opacity:1}
+.feedback-actions button{
+  background:transparent;
+  color:#fff;
+  padding:2px 5px;
+  font-size:17px;
+  line-height:1;
+}
+.feedback-actions button:hover,
+.feedback-actions button[aria-pressed="true"]{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="logo">S P E C I M E N</div>
+  <div class="status">● EXPERIMENT ACTIVE</div>
+  <button class="quick-reset" id="conversationMenuBtn" type="button">MENU</button>
+  <button class="quick-reset" id="quickReset" type="button">RESET</button>
+  <button class="settings-toggle" id="settingsToggle" type="button" aria-label="Open settings" aria-expanded="false">⚙</button>
+</header>
+
+<main>
+
+<div class="section-label">01 / SPECIMEN OBSERVATION</div>
+
+<div class="creature-area">
+  <div class="specimen-id">SUBJECT 001 / UNKNOWN ORGANISM</div>
+
+  <svg class="creature" id="creature" viewBox="0 0 150 150" role="img" aria-label="A randomly generated glossy blob"></svg>
+
+  <div class="creature-status" id="creatureStatus">STATE: IDLE</div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-name">WORDS LEARNED</div>
+    <div class="stat-value" id="wordCount">0</div>
+  </div>
+  <div class="stat">
+    <div class="stat-name">NEURAL CONNECTIONS</div>
+    <div class="stat-value" id="connectionCount">0</div>
+  </div>
+  <div class="stat">
+    <div class="stat-name">MESSAGES SENT</div>
+    <div class="stat-value" id="messageCount">0</div>
+  </div>
+  <div class="stat">
+    <div class="stat-name">MOST USED WORD</div>
+    <div class="stat-value" id="mostUsed">---</div>
+  </div>
+  <div class="stat">
+    <div class="stat-name">DEVELOPMENT</div>
+    <div class="stat-value" id="stage">0%</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="chat">INTERFACE</button>
+  <button class="tab" data-tab="brain">BRAIN MAP</button>
+</div>
+
+<section class="panel active" id="chat">
+  <div class="section-label">02 / COMMUNICATION CHANNEL</div>
+
+  <div class="messages" id="messages">
+    <div class="message specimen">
+      <span class="who">SPECIMEN / 00:00</span>
+      ...
+    </div>
+  </div>
+
+  <form class="composer" id="chatForm">
+    <input id="userInput" autocomplete="off"
+      placeholder="Communicate with the specimen..." maxlength="500">
+    <button class="send" type="submit" aria-label="Send message">≺</button>
+  </form>
+  <div class="voice-status" id="voiceStatus" aria-live="polite"></div>
+
+  <div class="hint">
+    ENTER TO TRANSMIT · THE SUBJECT LEARNS FROM EVERYTHING YOU SAY.
+    <br>TRY TEACHING IT SOMETHING. IT DOES NOT KNOW ANYTHING YET.
+  </div>
+</section>
+
+<section class="panel" id="brain">
+  <div class="section-label">04 / NEURAL ASSOCIATION NETWORK</div>
+  <div class="hint">
+    EACH NODE REPRESENTS A KNOWN WORD.
+    CONNECTIONS REPRESENT LEARNED WORD ASSOCIATIONS.
+  </div>
+  <div class="brain-map" id="brainMap">
+    <div class="empty">THE BRAIN IS EMPTY.</div>
+  </div>
+</section>
+
+<div class="controls">
+  <div class="section-label">05 / SPECIMEN MANAGEMENT</div>
+  <div class="voice-settings" aria-label="Voice settings">
+    <button id="voiceOutputToggle" type="button" aria-pressed="false">SPOKEN REPLIES: OFF</button>
+    <div class="hint">SPOKEN REPLIES REQUIRE BROWSER SPEECH SUPPORT.</div>
+  </div>
+  <div class="control-buttons">
+    <button id="exportBtn">EXPORT BRAIN .JSON ↓</button>
+    <button id="importBtn">IMPORT BRAIN ↑</button>
+    <button id="newAlienBtn">GENERATE NEW BLOB</button>
+    <button id="brainBtn">INSPECT BRAIN</button>
+    <button id="clearFeedbackBtn">CLEAR FEEDBACK</button>
+    <button id="resetBtn" class="danger">RESET SPECIMEN</button>
+    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+  </div>
+  <div class="hint" id="saveStatus">AUTOSAVE ENABLED / LOCAL STORAGE</div>
+</div>
+
+</main>
+
+<footer>
+  <span>LANGUAGE EXPERIMENT / PROTOCOG-INSPIRED</span>
+  <span>NO EXTERNAL AI CONNECTION</span>
+</footer>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">BRAIN INSPECTION</h2>
+      <button class="close" id="closeModal">×</button>
+    </div>
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================
+   SPECIMEN 001
+   LOCAL MARKOV LANGUAGE ENGINE
+========================================= */
+
+const STORAGE_KEY = "specimen_001_brain_v1";
+const CONVERSATIONS_KEY = "specimen_001_conversations_v1";
+
+const $ = id => document.getElementById(id);
+let conversations = [];
+let activeConversationId = null;
+
+const STOP_WORDS = new Set([
+  "the","a","an","is","are","was","were","be","been",
+  "and","or","but","to","of","in","on","at","for",
+  "with","it","its","i","you","we","they","he","she",
+  "my","your","our","this","that","these","those",
+  "do","does","did","have","has","had","as","if",
+  "so","than","then","from","by","about","what","how"
+]);
+
+const POSITIVE = [
+  "happy","love","good","nice","friend","safe","hello",
+  "beautiful","kind","wonderful","like","great"
+];
+
+const NEGATIVE = [
+  "sad","hate","bad","scared","angry","fear","hurt",
+  "alone","wrong","dark","danger","terrible"
+];
+
+let brain = createEmptyBrain();
+let currentExpression = "idle";
+let lastInteraction = Date.now();
+let voiceOutputEnabled = false;
+const VOICE_SETTINGS_KEY = "specimen_001_voice_settings_v1";
+
+function createEmptyBrain(){
+  return {
+    version:1,
+    specimen:"001",
+    created:Date.now(),
+    vocabulary:{},
+    transitions:{},
+    bigrams:{},
+    trigrams:{},
+    messages:0,
+    totalWords:0,
+    history:[],
+    feedbackExamples:[],
+    lastResponse:""
+  };
+}
+
+/* =========================================
+   TOKENIZATION
+========================================= */
+
+function tokenize(text){
+  return text.toLowerCase().match(
+    /[a-z0-9]+(?:['’-][a-z0-9]+)*|[.!?,;:]/g
+  ) || [];
+}
+
+function getWords(text){
+  return tokenize(text).filter(t => /^[a-z0-9]/.test(t));
+}
+
+/* =========================================
+   LEARNING ENGINE
+========================================= */
+
+function learn(text){
+  const tokens = tokenize(text);
+  const words = getWords(text);
+
+  brain.messages++;
+  brain.totalWords += words.length;
+
+  words.forEach(word => {
+    if(!brain.vocabulary[word]){
+      brain.vocabulary[word] = {
+        count:0,
+        firstSeen:Date.now()
+      };
+    }
+    brain.vocabulary[word].count++;
+  });
+
+  // Word-to-word transitions.
+  for(let i=0;i<tokens.length-1;i++){
+    const a=tokens[i];
+    const b=tokens[i+1];
+
+    if(!brain.transitions[a]) brain.transitions[a]={};
+    brain.transitions[a][b]=(brain.transitions[a][b]||0)+1;
+
+    if(/^[a-z0-9]/.test(a) && /^[a-z0-9]/.test(b)){
+      const key=a+" "+b;
+      brain.bigrams[key]=(brain.bigrams[key]||0)+1;
+    }
+  }
+
+  // Three-token associations.
+  for(let i=0;i<tokens.length-2;i++){
+    const key=tokens.slice(i,i+3).join(" ");
+    brain.trigrams[key]=(brain.trigrams[key]||0)+1;
+  }
+
+  brain.history.push({
+    time:Date.now(),
+    tokens:tokens.slice()
+  });
+
+  if(brain.history.length>100) brain.history.shift();
+
+  saveBrain();
+}
+
+/* =========================================
+   VOCABULARY HELPERS
+========================================= */
+
+function vocabulary(){
+  return Object.keys(brain.vocabulary);
+}
+
+function wordCount(){
+  return vocabulary().length;
+}
+
+function getMostUsed(){
+  const entries=Object.entries(brain.vocabulary);
+  if(!entries.length) return "---";
+
+  entries.sort((a,b)=>b[1].count-a[1].count);
+  return entries[0][0];
+}
+
+function connectionCount(){
+  return Object.keys(brain.transitions).reduce(
+    (sum,key)=>sum+Object.keys(brain.transitions[key]).length,0
+  );
+}
+
+function weightedChoice(options){
+  if(!options.length) return null;
+
+  const total=options.reduce((s,o)=>s+o.weight,0);
+  let r=Math.random()*total;
+
+  for(const option of options){
+    r-=option.weight;
+    if(r<=0) return option.value;
+  }
+
+  return options[options.length-1].value;
+}
+
+/* =========================================
+   MARKOV CHAIN GENERATOR
+========================================= */
+
+function nextToken(token){
+  const choices=brain.transitions[token];
+  if(!choices) return null;
+
+  const options=Object.entries(choices).map(([value,weight])=>({
+    value,weight
+  }));
+
+  return weightedChoice(options);
+}
+
+function pickSeed(){
+  const entries=Object.entries(brain.vocabulary);
+  if(!entries.length) return null;
+
+  const usable=entries.filter(([word])=>!STOP_WORDS.has(word));
+  const source=usable.length?usable:entries;
+
+  const options=source.map(([word,data])=>({
+    value:word,
+    weight:Math.sqrt(data.count)+0.5
+  }));
+
+  return weightedChoice(options);
+}
+
+function nextContextToken(previous,current){
+  const key=previous ? previous+" "+current : "";
+  const options=Object.entries(brain.trigrams)
+    .filter(([phrase])=>phrase.startsWith(key+" "))
+    .map(([phrase,weight])=>({value:phrase.slice(key.length+1),weight}));
+
+  return options.length ? weightedChoice(options) : nextToken(current);
+}
+
+function generateSentence(seedText=""){
+  const context=tokenize(seedText);
+  let seed=null;
+  let previous=null;
+
+  for(let i=context.length-1;i>=0;i--){
+    if(brain.vocabulary[context[i]] && !STOP_WORDS.has(context[i])){
+      seed=context[i];
+      previous=i>0?context[i-1]:null;
+      break;
+    }
+  }
+
+  let current=seed||pickSeed();
+  if(!current) return "...";
+
+  const output=[current];
+  const targetLength=7+Math.floor(Math.random()*7);
+
+  for(let i=0;i<targetLength;i++){
+    const next=nextContextToken(previous,current);
+    if(!next) break;
+
+    output.push(next);
+    previous=current;
+    current=next;
+    if([".","?","!"].includes(next)) break;
+  }
+
+  let sentence=output.join(" ").replace(/\s+([.,!?;:])/g,"$1");
+  if(!/[.!?]$/.test(sentence)) sentence+=".";
+  return sentence.charAt(0).toUpperCase()+sentence.slice(1);
+}
+
+/* =========================================
+   RESPONSE PERSONALITY
+========================================= */
+
+function getFrequentWords(){
+  return Object.entries(brain.vocabulary)
+    .sort((a,b)=>b[1].count-a[1].count)
+    .slice(0,5)
+    .map(x=>x[0]);
+}
+
+function hasQuestion(){
+  return brain.history.length &&
+    brain.history[brain.history.length-1].tokens.includes("?");
+}
+
+function generateQuestion(){
+  const words=getFrequentWords();
+
+  if(!words.length) return "?";
+
+  const word=words[Math.floor(Math.random()*words.length)];
+
+  const patterns=[
+    "Why does "+word+" remain?",
+    "Is "+word+" the same as me?",
+    "Do you remember "+word+"?",
+    "Where does "+word+" go?",
+    "You said "+word+". What is it?",
+    "Does "+word+" know me?"
+  ];
+
+  return patterns[Math.floor(Math.random()*patterns.length)];
+}
+
+function generateFragment(){
+  const word=pickSeed();
+  if(!word) return "...";
+
+  if(Math.random()<0.5) return word;
+
+  const second=nextToken(word);
+  return second ? word+" "+second : word;
+}
+
+function relatedWords(word){
+  const scores=new Map();
+
+  Object.entries(brain.transitions).forEach(([from,links])=>{
+    if(from===word){
+      Object.entries(links).forEach(([to,count])=>{
+        if(brain.vocabulary[to]) scores.set(to,(scores.get(to)||0)+count);
+      });
+    }
+    if(links[word] && brain.vocabulary[from]){
+      scores.set(from,(scores.get(from)||0)+links[word]);
+    }
+  });
+
+  return [...scores.entries()]
+    .filter(([related])=>related!==word)
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0,3)
+    .map(([related])=>related);
+}
+
+function findRememberedResponse(text){
+  const inputWords=new Set(getWords(text).filter(word=>!STOP_WORDS.has(word)));
+  let best=null;
+  let bestScore=0;
+
+  for(const example of brain.feedbackExamples||[]){
+    if(example.rating!==1 || !example.input || !example.response) continue;
+    const exampleWords=new Set(getWords(example.input).filter(word=>!STOP_WORDS.has(word)));
+    const shared=[...inputWords].filter(word=>exampleWords.has(word)).length;
+    const union=new Set([...inputWords,...exampleWords]).size;
+    const score=inputWords.size===0 && exampleWords.size===0 ?
+      (text.trim().toLowerCase()===example.input.trim().toLowerCase()?1:0) :
+      (union ? shared/union : 0);
+
+    if(score>bestScore){
+      best=example.response;
+      bestScore=score;
+    }
+  }
+
+  return bestScore>=0.6?best:null;
+}
+
+function responseWasDisliked(text,response){
+  const words=new Set(getWords(text).filter(word=>!STOP_WORDS.has(word)));
+  return (brain.feedbackExamples||[]).some(example=>{
+    if(example.rating!==-1 || example.response!==response) return false;
+    const previous=new Set(getWords(example.input).filter(word=>!STOP_WORDS.has(word)));
+    const shared=[...words].filter(word=>previous.has(word)).length;
+    const union=new Set([...words,...previous]).size;
+    return union ? shared/union>=0.6 : text.trim().toLowerCase()===example.input.trim().toLowerCase();
+  });
+}
+
+function generateResponse(text){
+  const normalized=text.toLowerCase();
+
+  if(/\b(hello|hi|hey)\b/.test(normalized)){
+    return wordCount()>1 ? "Hello. I remember learning "+getFrequentWords().slice(0,3).join(", ")+"." : "Hello. I am listening and ready to learn.";
+  }
+  if(/\b(thanks|thank you)\b/.test(normalized)){
+    return "You are welcome. I will remember what you teach me.";
+  }
+  if(/\b(remember|learned|know)\b/.test(normalized) && /\b(i|we|you)\b/.test(normalized)){
+    return "I remember "+wordCount()+" words. My strongest words are "+(getFrequentWords().slice(0,3).join(", ")||"still waiting to be taught")+".";
+  }
+
+  const familiar=getWords(text).filter(word=>
+    brain.vocabulary[word] && !STOP_WORDS.has(word)
+  );
+  const remembered=findRememberedResponse(text);
+  if(remembered) return remembered;
+
+  if(familiar.length){
+    const continuation=generateSentence(text);
+    if(continuation!=="...") return continuation;
+  }
+
+  if(wordCount()===0) return "I am listening. Tell me more.";
+  if(text.includes("?")) return generateQuestion();
+  return generateSentence(text);
+}
+
+/* =========================================
+   CREATURE EXPRESSIONS
+========================================= */
+
+function setExpression(state){
+  currentExpression=state;
+  const labels={
+    idle:"IDLE",
+    listening:"LISTENING",
+    confused:"CONFUSED",
+    speaking:"SPEAKING",
+    happy:"INTERESTED",
+    afraid:"DISTURBED"
+  };
+  $("creatureStatus").textContent="STATE: "+(labels[state]||labels.idle);
+}
+
+function smoothPath(points){
+  return points.map((point,index)=>{
+    const next=points[(index+1)%points.length];
+    const mid={x:(point.x+next.x)/2,y:(point.y+next.y)/2};
+    return (index===0?"M "+mid.x+" "+mid.y:" ")+" Q "+point.x+" "+point.y+" "+mid.x+" "+mid.y;
+  }).join("")+" Z";
+}
+
+function generateAlien(){
+  const svg=$("creature");
+  const hue=Math.floor(Math.random()*360);
+  const points=[];
+  const segments=16;
+
+  for(let i=0;i<segments;i++){
+    const angle=-Math.PI/2+i*Math.PI*2/segments;
+    const radius=51+Math.sin(i*1.7+hue)*5+Math.cos(i*0.8+hue)*3;
+    points.push({x:75+Math.cos(angle)*radius,y:75+Math.sin(angle)*radius});
+  }
+
+  const path=smoothPath(points);
+  svg.innerHTML=
+    '<defs><linearGradient id="blobGradient" x1="0" y1="0" x2="1" y2="1">'+
+    '<stop offset="0%" stop-color="hsl('+hue+', 88%, 78%)"/>'+
+    '<stop offset="48%" stop-color="hsl('+hue+', 82%, 58%)"/>'+
+    '<stop offset="100%" stop-color="hsl('+hue+', 78%, 36%)"/></linearGradient></defs>'+
+    '<path d="'+path+'" fill="url(#blobGradient)" stroke="hsl('+hue+', 75%, 82%)" stroke-width="1.5"/>'+
+    '<ellipse cx="57" cy="49" rx="20" ry="10" fill="#fff" opacity=".28" transform="rotate(-28 57 49)"/>'+
+    '<circle cx="62" cy="73" r="4.5" fill="#fff"/>'+
+    '<circle cx="89" cy="73" r="4.5" fill="#fff"/>';
+  svg.setAttribute("aria-label","A randomly generated glossy colored blob with two eyes");
+  $("creatureStatus").textContent="FORM: POLISHED BLOB";
+} 
+
+function determineExpression(text){
+  const words=getWords(text);
+
+  if(words.some(w=>NEGATIVE.includes(w))) return "afraid";
+  if(words.some(w=>POSITIVE.includes(w))) return "happy";
+  if(words.length>15) return "confused";
+
+  return "listening";
+}
+
+/* =========================================
+   COMMUNICATION
+========================================= */
+
+function getResponseRating(input,response){
+  const example=(brain.feedbackExamples||[]).find(item=>
+    item.input && item.input.trim().toLowerCase()===input.trim().toLowerCase() &&
+    item.response===response
+  );
+  return example ? example.rating : 0;
+}
+
+function addMessage(type,text,sourceText="",record=true){
+  const messages=$("messages");
+
+  if(record && activeConversationId){
+    const conversation=conversations.find(item=>item.id===activeConversationId);
+    if(conversation){
+      conversation.messages=conversation.messages||[];
+      conversation.messages.push({type,text,sourceText});
+      persistConversations();
+    }
+  }
+
+  const message=document.createElement("div");
+  message.className="message "+type;
+
+  const who=document.createElement("span");
+  who.className="who";
+  const activeConversation=conversations.find(item=>item.id===activeConversationId);
+  who.textContent=type==="player"?"YOU":(activeConversation?.name||"SPECIMEN");
+
+  const content=document.createElement("span");
+  content.textContent=text;
+
+  message.append(who,content);
+
+  if(type==="specimen" && sourceText){
+    const actions=document.createElement("div");
+    actions.className="feedback-actions";
+
+    [[1,"+","Good response"],[0,"=","Neutral response"],[-1,"−","Not a good response"]].forEach(([rating,label,description])=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.textContent=label;
+      button.title=description;
+      button.setAttribute("aria-label",description);
+      const selectedRating=sourceText?getResponseRating(sourceText,text):null;
+      button.setAttribute("aria-pressed",String(selectedRating===rating));
+      button.addEventListener("click",()=>{
+        saveResponseFeedback(sourceText,text,rating);
+        actions.querySelectorAll("button").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+        $("voiceStatus").textContent=rating===1?
+          "FEEDBACK SAVED — I’LL USE THIS AS A GOOD EXAMPLE.":
+          rating===-1?
+            "FEEDBACK SAVED — I’LL AVOID THIS REPLY FOR SIMILAR MESSAGES.":
+            "FEEDBACK SAVED AS NEUTRAL — I’LL NEITHER REUSE NOR AVOID THIS REPLY.";
+      });
+      actions.appendChild(button);
+    });
+
+    message.appendChild(actions);
+  }
+
+  messages.appendChild(message);
+
+  messages.scrollTop=messages.scrollHeight;
+}
+
+function saveResponseFeedback(input,response,rating){
+  const normalizedInput=input.trim().toLowerCase();
+  let example=(brain.feedbackExamples||[]).find(item=>
+    item.input.trim().toLowerCase()===normalizedInput && item.response===response
+  );
+
+  if(!example){
+    example={input:input.trim(),response,rating};
+    brain.feedbackExamples=brain.feedbackExamples||[];
+    brain.feedbackExamples.push(example);
+  }else{
+    example.rating=rating;
+  }
+
+  if(brain.feedbackExamples.length>100) brain.feedbackExamples.shift();
+  saveBrain();
+}
+
+function transmit(text){
+  text=text.trim();
+  if(!text) return;
+
+  setExpression(determineExpression(text));
+
+  addMessage("player",text);
+
+  setTimeout(()=>{
+    let response=generateResponse(text);
+    if(responseWasDisliked(text,response)){
+      const alternative=generateSentence(text);
+      response=alternative!=="..." && !responseWasDisliked(text,alternative)?
+        alternative:"I hear you. Tell me more.";
+    }
+
+    // Choose a reply before learning this turn, so it shapes future replies.
+    learn(text);
+    updateInterface();
+    saveResponseFeedback(text,response,0);
+    addMessage("specimen",response,text);
+    speakResponse(response);
+
+    brain.lastResponse=response;
+    saveBrain();
+
+    setExpression(
+      response==="?"?"confused":"speaking"
+    );
+
+    updateInterface();
+
+    setTimeout(()=>{
+      setExpression("idle");
+    },1800);
+
+  },450+Math.random()*550);
+}
+
+$("chatForm").addEventListener("submit",e=>{
+  e.preventDefault();
+
+  const input=$("userInput");
+  const text=input.value;
+
+  if(!text.trim()) return;
+
+  input.value="";
+  transmit(text);
+});
+
+/* =========================================
+   VOICE INPUT AND SPOKEN REPLIES
+========================================= */
+
+function saveVoiceSettings(){
+  try{
+    localStorage.setItem(VOICE_SETTINGS_KEY,JSON.stringify({
+      output:voiceOutputEnabled
+    }));
+  }catch(error){
+    // Voice preferences are optional; the chat still works without storage.
+  }
+}
+
+function loadVoiceSettings(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(VOICE_SETTINGS_KEY)||"{}");
+    voiceOutputEnabled=saved.output===true;
+  }catch(error){
+    voiceOutputEnabled=false;
+  }
+}
+
+function updateVoiceControls(){
+  const outputToggle=$("voiceOutputToggle");
+  outputToggle.textContent="SPOKEN REPLIES: "+(voiceOutputEnabled?"ON":"OFF");
+  outputToggle.setAttribute("aria-pressed",String(voiceOutputEnabled));
+}
+
+function speakResponse(text){
+  if(!voiceOutputEnabled || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+}
+
+$("voiceOutputToggle").addEventListener("click",()=>{
+  voiceOutputEnabled=!voiceOutputEnabled;
+  if(!voiceOutputEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+  saveVoiceSettings();
+  updateVoiceControls();
+  $("voiceStatus").textContent=voiceOutputEnabled?
+    (window.speechSynthesis?"SPOKEN REPLIES ON":"SPEECH OUTPUT IS NOT SUPPORTED IN THIS BROWSER"):
+    "SPOKEN REPLIES OFF";
+});
+
+/* =========================================
+   INTERFACE UPDATES
+========================================= */
+
+function updateInterface(){
+  const count=wordCount();
+  const connections=connectionCount();
+
+  $("wordCount").textContent=count;
+  $("connectionCount").textContent=connections;
+  $("messageCount").textContent=brain.messages;
+  $("mostUsed").textContent=getMostUsed();
+
+  const percentage=Math.min(100,Math.round(count/50*100));
+  $("stage").textContent=percentage+"%";
+
+  renderBrainMap();
+}
+
+function renderBrainMap(){
+  const map=$("brainMap");
+  map.innerHTML="";
+
+  const words=vocabulary();
+
+  if(!words.length){
+    map.innerHTML='<div class="empty">THE BRAIN IS EMPTY.</div>';
+    return;
+  }
+
+  words.sort((a,b)=>
+    brain.vocabulary[b].count-brain.vocabulary[a].count
+  );
+
+  words.forEach(word=>{
+    const node=document.createElement("button");
+    node.className="node";
+
+    const name=document.createElement("span");
+    name.textContent=word;
+
+    const count=document.createElement("small");
+    count.textContent=" ×"+brain.vocabulary[word].count;
+
+    node.append(name,count);
+
+    node.addEventListener("click",()=>{
+      showWordInfo(word);
+    });
+
+    map.append(node);
+  });
+}
+
+function showWordInfo(word){
+  const connections=brain.transitions[word]||{};
+
+  const related=Object.entries(connections)
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0,10);
+
+  let html="<p><strong>"+escapeHTML(word)+"</strong></p>";
+  html+="<p>Occurrences: "+brain.vocabulary[word].count+"</p>";
+  html+="<p>Associated words:</p>";
+
+  if(related.length){
+    related.forEach(([w,n])=>{
+      html+="<p>→ "+escapeHTML(w)+" ("+n+")</p>";
+    });
+  }else{
+    html+="<p>NO OUTGOING CONNECTIONS.</p>";
+  }
+
+  openModal("WORD INSPECTION",html);
+}
+
+function escapeHTML(str){
+  return String(str).replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+/* =========================================
+   TABS AND MODAL
+========================================= */
+
+$("settingsToggle").addEventListener("click",()=>{
+  const app=document.querySelector(".app");
+  const isOpen=app.classList.toggle("settings-open");
+  $("settingsToggle").setAttribute("aria-expanded",String(isOpen));
+
+  if(!isOpen){
+    document.querySelectorAll(".tab").forEach(tab=>
+      tab.classList.toggle("active",tab.dataset.tab==="chat")
+    );
+    document.querySelectorAll(".panel").forEach(panel=>
+      panel.classList.toggle("active",panel.id==="chat")
+    );
+    $("settingsToggle").textContent="SETTINGS ⚙";
+  }else{
+    $("settingsToggle").textContent="CLOSE SETTINGS ×";
+  }
+});
+
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(t=>
+      t.classList.remove("active")
+    );
+
+    document.querySelectorAll(".panel").forEach(p=>
+      p.classList.remove("active")
+    );
+
+    tab.classList.add("active");
+    $(tab.dataset.tab).classList.add("active");
+  });
+});
+
+function openModal(title,html){
+  $("modalTitle").textContent=title;
+  $("modalContent").innerHTML=html;
+  $("modalBackdrop").classList.add("open");
+}
+
+function closeModal(){
+  $("modalBackdrop").classList.remove("open");
+}
+
+$("closeModal").addEventListener("click",closeModal);
+
+$("modalBackdrop").addEventListener("click",e=>{
+  if(e.target===$("modalBackdrop")) closeModal();
+});
+
+$("newAlienBtn").addEventListener("click",()=>{
+  generateAlien();
+  setExpression("idle");
+});
+
+$("brainBtn").addEventListener("click",()=>{
+  const words=vocabulary();
+  const connections=connectionCount();
+
+  openModal(
+    "BRAIN INSPECTION",
+    "<p>SPECIMEN 001</p>"+
+    "<p>KNOWN WORDS: "+words.length+"</p>"+
+    "<p>NEURAL CONNECTIONS: "+connections+"</p>"+
+    "<p>MESSAGES: "+brain.messages+"</p>"+
+    "<p>DEVELOPMENT STAGE: "+
+    (words.length<=10?"DORMANT":
+    words.length<=30?"FRAGMENTED":"LINGUISTIC")+
+    "</p>"+
+    "<p>MEMORY: LOCAL / PERSISTENT</p>"+
+    "<p>LANGUAGE ENGINE: MARKOV ASSOCIATION</p>"
+  );
+});
+
+/* =========================================
+   LOCAL SAVE SYSTEM
+========================================= */
+
+function persistConversations(){
+  const conversation=conversations.find(item=>item.id===activeConversationId);
+  if(conversation) conversation.brain=brain;
+  try{
+    localStorage.setItem(CONVERSATIONS_KEY,JSON.stringify({
+      activeId:activeConversationId,
+      items:conversations
+    }));
+  }catch(error){
+    $("saveStatus").textContent="SAVE ERROR / STORAGE UNAVAILABLE";
+  }
+}
+
+function saveBrain(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(brain));
+    persistConversations();
+    $("saveStatus").textContent=
+      "AUTOSAVE ENABLED / LAST SAVED "+new Date().toLocaleTimeString();
+  }catch(error){
+    $("saveStatus").textContent="SAVE ERROR / STORAGE UNAVAILABLE";
+  }
+}
+
+function normalizeBrain(parsed){
+  return {
+    ...createEmptyBrain(),
+    ...parsed,
+    vocabulary:parsed.vocabulary||{},
+    transitions:parsed.transitions||{},
+    bigrams:parsed.bigrams||{},
+    trigrams:parsed.trigrams||{},
+    history:Array.isArray(parsed.history)?parsed.history:[],
+    feedbackExamples:Array.isArray(parsed.feedbackExamples)?parsed.feedbackExamples:[]
+  };
+}
+
+function loadBrain(){
+  try{
+    const savedConversations=JSON.parse(localStorage.getItem(CONVERSATIONS_KEY)||"null");
+    if(savedConversations && Array.isArray(savedConversations.items) && savedConversations.items.length){
+      conversations=savedConversations.items.filter(item=>item && item.id && item.brain);
+      activeConversationId=conversations.some(item=>item.id===savedConversations.activeId)?
+        savedConversations.activeId:conversations[0].id;
+      const active=conversations.find(item=>item.id===activeConversationId);
+      active.messages=Array.isArray(active.messages)?active.messages:[];
+      brain=normalizeBrain(active.brain);
+      return;
+    }
+
+    const saved=localStorage.getItem(STORAGE_KEY);
+    if(saved){
+      const parsed=JSON.parse(saved);
+      if(!parsed || parsed.version!==1 ||
+         typeof parsed.vocabulary!=="object" ||
+         typeof parsed.transitions!=="object") throw new Error("Invalid brain");
+      brain=normalizeBrain(parsed);
+    }
+  }catch(error){
+    brain=createEmptyBrain();
+    conversations=[];
+    activeConversationId=null;
+    $("saveStatus").textContent="INVALID SAVE / NEW SUBJECT CREATED";
+  }
+
+  if(!conversations.length){
+    activeConversationId="conversation-"+Date.now();
+    conversations=[{
+      id:activeConversationId,
+      name:"First conversation",
+      brain,
+      messages:[]
+    }];
+  }
+}
+
+function renderConversation(){
+  const messages=$("messages");
+  messages.innerHTML="";
+  const conversation=conversations.find(item=>item.id===activeConversationId);
+  const history=conversation && conversation.messages||[];
+  history.forEach(message=>{
+    if(message && (message.type==="player" || message.type==="specimen")){
+      addMessage(message.type,String(message.text||""),String(message.sourceText||""),false);
+    }
+  });
+  if(!messages.children.length) addMessage("specimen","...","",false);
+}
+
+function updateConversationTitle(){
+  const conversation=conversations.find(item=>item.id===activeConversationId);
+  const name=conversation?.name||"SPECIMEN";
+  document.querySelector(".logo").textContent=name;
+  $("userInput").placeholder="Communicate with "+name+"...";
+}
+
+function openConversationMenu(){
+  const rows=conversations.map(conversation=>
+    '<div class="conversation-row"><span>'+escapeHTML(conversation.name||"Untitled conversation")+'</span>'+ 
+    '<div class="conversation-actions"><button type="button" data-load-conversation="'+escapeHTML(conversation.id)+'">LOAD</button>'+ 
+    '<button type="button" class="danger" data-delete-conversation="'+escapeHTML(conversation.id)+'">DELETE</button></div></div>'
+  ).join("");
+
+  openModal("CONVERSATIONS",
+    '<h3>LOAD A CONVERSATION</h3>'+ 
+    '<div class="conversation-list">'+(rows||'<p>No saved conversations yet.</p>')+'</div>'+ 
+    '<h3>NEW CONVERSATION</h3>'+ 
+    '<form id="newConversationForm" class="new-conversation-form">'+ 
+    '<input id="newConversationName" maxlength="60" placeholder="Give this conversation a name" required>'+ 
+    '<button type="submit">NEW</button></form>'
+  );
+
+  document.querySelectorAll("[data-load-conversation]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const conversation=conversations.find(item=>item.id===button.dataset.loadConversation);
+      if(!conversation) return;
+      activeConversationId=conversation.id;
+      brain=normalizeBrain(conversation.brain);
+      updateConversationTitle();
+      renderConversation();
+      updateInterface();
+      saveBrain();
+      closeModal();
+    });
+  });
+
+  document.querySelectorAll("[data-delete-conversation]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const conversation=conversations.find(item=>item.id===button.dataset.deleteConversation);
+      if(!conversation || !confirm('DELETE "'+(conversation.name||"Untitled conversation")+'" AND ITS SAVED CHAT, BRAIN, AND FEEDBACK?')) return;
+
+      const wasActive=conversation.id===activeConversationId;
+      conversations=conversations.filter(item=>item.id!==conversation.id);
+
+      if(!conversations.length){
+        activeConversationId="conversation-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);
+        brain=createEmptyBrain();
+        conversations.push({id:activeConversationId,name:"New conversation",brain,messages:[]});
+      }else if(wasActive){
+        activeConversationId=conversations[0].id;
+        brain=normalizeBrain(conversations[0].brain);
+      }
+
+      if(wasActive){
+        updateConversationTitle();
+        renderConversation();
+        updateInterface();
+      }
+      saveBrain();
+      openConversationMenu();
+    });
+  });
+
+  $("newConversationForm").addEventListener("submit",event=>{
+    event.preventDefault();
+    const name=$("newConversationName").value.trim()||"Untitled conversation";
+    activeConversationId="conversation-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);
+    brain=createEmptyBrain();
+    conversations.push({id:activeConversationId,name,brain,messages:[]});
+    updateConversationTitle();
+    $("messages").innerHTML="";
+    addMessage("specimen","...");
+    updateInterface();
+    saveBrain();
+    closeModal();
+  });
+}
+
+/* =========================================
+   EXPORT BRAIN
+========================================= */
+
+$("exportBtn").addEventListener("click",()=>{
+  const data=JSON.stringify(brain,null,2);
+  const blob=new Blob([data],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="specimen_001_brain.json";
+  a.click();
+
+  URL.revokeObjectURL(url);
+});
+
+/* =========================================
+   IMPORT BRAIN
+========================================= */
+
+$("importBtn").addEventListener("click",()=>{
+  $("importFile").click();
+});
+
+$("importFile").addEventListener("change",async e=>{
+  const file=e.target.files[0];
+  if(!file) return;
+
+  try{
+    const data=JSON.parse(await file.text());
+
+    if(data.version!==1 ||
+       !data.vocabulary ||
+       !data.transitions){
+      throw new Error("Invalid brain format");
+    }
+
+    const newBrain={
+      ...createEmptyBrain(),
+      ...data,
+      vocabulary:data.vocabulary,
+      transitions:data.transitions,
+      bigrams:data.bigrams||{},
+      trigrams:data.trigrams||{},
+      history:Array.isArray(data.history)?data.history:[],
+      feedbackExamples:Array.isArray(data.feedbackExamples)?data.feedbackExamples:[]
+    };
+
+    // Validate imported structures before replacing the current brain.
+    for(const [word,entry] of Object.entries(newBrain.vocabulary)){
+      if(typeof word!=="string" ||
+         !entry || !Number.isFinite(entry.count)){
+        throw new Error("Invalid vocabulary");
+      }
+    }
+
+    for(const [word,links] of Object.entries(newBrain.transitions)){
+      if(typeof word!=="string" ||
+         !links || typeof links!=="object"){
+        throw new Error("Invalid transitions");
+      }
+
+      for(const [next,count] of Object.entries(links)){
+        if(typeof next!=="string" || !Number.isFinite(count)){
+          throw new Error("Invalid connection");
+        }
+      }
+    }
+
+    brain=newBrain;
+    saveBrain();
+    updateInterface();
+
+    addMessage("specimen","[MEMORY RESTORED]");
+
+    openModal(
+      "MEMORY RESTORED",
+      "<p>SUBJECT MEMORY IMPORTED SUCCESSFULLY.</p>"+
+      "<p>WORDS: "+wordCount()+"</p>"+
+      "<p>CONNECTIONS: "+connectionCount()+"</p>"
+    );
+
+  }catch(error){
+    alert("Unable to import this brain. Check the JSON file.");
+  }
+
+  e.target.value="";
+});
+
+/* =========================================
+   RESET SPECIMEN
+========================================= */
+
+$("conversationMenuBtn").addEventListener("click",openConversationMenu);
+
+$("quickReset").addEventListener("click",()=>$("resetBtn").click());
+
+$("clearFeedbackBtn").addEventListener("click",()=>{
+  if(!confirm("CLEAR ALL RESPONSE FEEDBACK? LEARNED WORDS AND CONNECTIONS WILL REMAIN.")) return;
+
+  brain.feedbackExamples=[];
+  saveBrain();
+  document.querySelectorAll(".feedback-actions button").forEach(button=>
+    button.setAttribute("aria-pressed","false")
+  );
+  $("voiceStatus").textContent="ALL RESPONSE FEEDBACK CLEARED. LEARNED WORDS AND CONNECTIONS ARE UNCHANGED.";
+});
+
+$("resetBtn").addEventListener("click",()=>{
+  const confirmed=confirm(
+    "WARNING: THIS WILL ERASE ALL LEARNED WORDS AND CONNECTIONS. CONTINUE?"
+  );
+
+  if(!confirmed) return;
+
+  brain=createEmptyBrain();
+  generateAlien();
+  saveBrain();
+
+  $("messages").innerHTML="";
+  const conversation=conversations.find(item=>item.id===activeConversationId);
+  if(conversation) conversation.messages=[];
+  addMessage("specimen","...");
+
+  updateInterface();
+  setExpression("idle");
+});
+
+/* =========================================
+   INITIALIZATION
+========================================= */
+
+loadBrain();
+updateConversationTitle();
+loadVoiceSettings();
+updateVoiceControls();
+generateAlien();
+renderConversation();
+updateInterface();
+setExpression("idle");
+openConversationMenu();
+
+// Start the specimen's initial state.
+
+</script>
+</body>
+</html>
